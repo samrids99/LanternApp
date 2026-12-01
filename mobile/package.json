@@ -27,7 +27,8 @@
     "lint": "expo lint --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "generate:api": "npx openapi-typescript@7.13.0 http://localhost:5073/openapi/v1.json -o src/api/schema.d.ts"
   },
   "private": true
 }
