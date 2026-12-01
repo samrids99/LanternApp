@@ -197,3 +197,42 @@ A running record of what I did, what went wrong and what I learned. Newest entri
 **Still open**
 - A test for strict numbers, once an endpoint takes a request body.
 - Seed README and licence for the region data; ADR 008 edits; tests for the seeder's missing-parent and parent-loop errors; the placeholder unit test.
+
+## 29 Nov 2026: Mobile scaffold
+
+**Goal**
+Build the foundations for the mobile app, get it running on my iPhone through Expo Go,
+and set up CI with a passing result.
+
+**What I did**
+- Created the Expo app with the blank TypeScript template, in strict mode.
+- Set up React Navigation with a first Regions screen.
+- Ran the app on my iPhone through Expo Go.
+- Set up checks: strict TypeScript, ESLint, Prettier and `.editorconfig`.
+- Added a GitHub Actions workflow (`mobile-ci.yml`) that runs typecheck, lint and format
+  check. It passes, and PR #1 is open.
+- Deleted the template's `LICENSE` and `AGENTS.md`, as they weren't mine. I'll choose a
+  licence for Lantern later.
+
+**What went wrong / what I learned**
+- Expo Go said "No usable data found" when I scanned the QR code. The app had been
+  offloaded from my phone to save memory. I reinstalled it and it worked.
+- `expo lint` passes with warnings by default, so they would pile up unread. I added
+  `--max-warnings 0` so any warning fails the check.
+- `expo lint` said "No files matching src" because the folder was empty. It only lints
+  certain folders by default (src, app, components), so it was fine once I added files.
+- A `packageManager: yarn` line appeared in `package.json` and I don't know why. I removed
+  it and I'm watching to see if it comes back after installs.
+- My first CI draft called `build` and `test` scripts that don't exist and used Node
+  18.0.0. I fixed the scripts and moved to Node 22, because Expo SDK 58 needs 22.13 or
+  higher.
+
+**Decisions**
+- [ADR 012](docs/decisions/012-mobile-stack-and-structure.md): Expo blank TypeScript,
+  React Navigation, feature folders, plain `fetch` with generated types. The one I most
+  want to remember is generating types from the API's OpenAPI document, so the app and API
+  can't silently disagree.
+
+**Next**
+- Generate the typed API client from `/openapi/v1.json`.
+- Build the Regions screen on top of it.
