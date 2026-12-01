@@ -1,15 +1,81 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { getRegions } from '../../api/regions';
+import type { Region } from '../../api/types';
 
-function RegionsScreen() {
+export default function RegionsScreen() {
+  const [regions, setRegions] = useState<Region[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      try {
+        const data = await getRegions();
+        if (!cancelled) setRegions(data);
+      } catch (e) {
+        if (!cancelled) {
+          setError(e instanceof Error ? e.message : 'Something went wrong');
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    load();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (loading) {
+    return (
+      <View style={styles.centre}>
+        <ActivityIndicator />
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View style={styles.centre}>
+        <Text style={styles.name}>Could not load regions</Text>
+        <Text style={styles.type}>{error}</Text>
+      </View>
+    );
+  }
+
   return (
-    <View style={styles.container}>
-      <Text>Regions</Text>
-    </View>
+    <FlatList
+      data={regions}
+      keyExtractor={(region) => String(region.id)}
+      renderItem={({ item }) => (
+        <View style={styles.row}>
+          <Text style={styles.name}>{item.name}</Text>
+          <Text style={styles.type}>{item.type}</Text>
+        </View>
+      )}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  centre: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 16,
+  },
+  row: { padding: 16, borderBottomWidth: StyleSheet.hairlineWidth },
+  name: { fontSize: 18 },
+  type: { fontSize: 14, opacity: 0.6 },
 });
-
-export default RegionsScreen;
