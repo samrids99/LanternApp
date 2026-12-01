@@ -69,7 +69,12 @@ export default function RegionsScreen() {
 }
 
 const styles = StyleSheet.create({
-  centre: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
+  centre: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 16,
+  },
   row: { padding: 16, borderBottomWidth: StyleSheet.hairlineWidth },
   name: { fontSize: 18 },
   type: { fontSize: 14, opacity: 0.6 },
