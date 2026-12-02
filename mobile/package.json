@@ -13,11 +13,17 @@
     "react-native-screens": "~4.30.1"
   },
   "devDependencies": {
+    "@types/jest": "30.0.0",
     "@types/react": "~19.3.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
+    "jest": "~30.5.2",
+    "jest-expo": "~58.0.16",
     "prettier": "^3.10.1",
     "typescript": "~6.0.3"
+  },
+  "jest": {
+    "preset": "jest-expo"
   },
   "scripts": {
     "start": "expo start",
@@ -28,7 +34,8 @@
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "generate:api": "npx openapi-typescript@7.13.0 http://localhost:5073/openapi/v1.json -o src/api/schema.d.ts"
+    "generate:api": "npx openapi-typescript@7.13.0 http://localhost:5073/openapi/v1.json -o src/api/schema.d.ts",
+    "test": "jest"
   },
   "private": true
 }
