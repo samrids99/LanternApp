@@ -7,10 +7,11 @@ import {
   View,
 } from 'react-native';
 import { getRegions } from '../../api/regions';
-import type { Region } from '../../api/types';
+import { buildRegionRows } from './regionRows';
+import type { RegionRow } from './regionRows';
 
 export default function RegionsScreen() {
-  const [regions, setRegions] = useState<Region[]>([]);
+  const [rows, setRows] = useState<RegionRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -20,7 +21,7 @@ export default function RegionsScreen() {
     async function load() {
       try {
         const data = await getRegions();
-        if (!cancelled) setRegions(data);
+        if (!cancelled) setRows(buildRegionRows(data));
       } catch (e) {
         if (!cancelled) {
           setError(e instanceof Error ? e.message : 'Something went wrong');
@@ -56,12 +57,12 @@ export default function RegionsScreen() {
 
   return (
     <FlatList
-      data={regions}
-      keyExtractor={(region) => String(region.id)}
+      data={rows}
+      keyExtractor={(row) => String(row.region.id)}
       renderItem={({ item }) => (
-        <View style={styles.row}>
-          <Text style={styles.name}>{item.name}</Text>
-          <Text style={styles.type}>{item.type}</Text>
+        <View style={[styles.row, { paddingLeft: 16 + item.depth * 24 }]}>
+          <Text style={styles.name}>{item.region.name}</Text>
+          <Text style={styles.type}>{item.region.type}</Text>
         </View>
       )}
     />
