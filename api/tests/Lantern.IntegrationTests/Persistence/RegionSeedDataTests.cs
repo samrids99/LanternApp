@@ -1,10 +1,10 @@
 using Lantern.Domain.Regions;
 using Lantern.Infrastructure.Persistence.Seed;
-using Xunit;
+
 
 namespace Lantern.IntegrationTests.Persistence;
 
-public class RegionSeedTests
+public class RegionSeedDataTests
 {
     // Max separation set as 50km, most towns are within 20km of their parent region,
     // but some are further away. This is a reasonable limit to catch any data entry errors.
