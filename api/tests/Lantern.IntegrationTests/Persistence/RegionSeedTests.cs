@@ -43,7 +43,7 @@ public class RegionSeedTests
     }
 
     [Fact]
-    public void Every_region_has_a_Valid_id()
+    public void Every_region_has_a_valid_id()
     {
         var regions = RegionSeedLoader.Load();
 
@@ -142,6 +142,24 @@ public class RegionSeedTests
                 current = parent;
             }
         });
+    }
+
+    [Fact]
+    public void Every_region_has_a_unique_id()
+    {
+        var regions = RegionSeedLoader.Load();
+
+        Assert.NotEmpty(regions);
+
+        var regionIds = regions.Select(r => r.Id).ToList();
+
+        var duplicateIds = regionIds
+            .GroupBy(id => id)
+            .Where(g => g.Count() > 1)
+            .Select(g => g.Key)
+            .ToList();
+
+        Assert.Empty(duplicateIds);
     }
 
     [Fact]
