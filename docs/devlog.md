@@ -236,3 +236,78 @@ and set up CI with a passing result.
 **Next**
 - Generate the typed API client from `/openapi/v1.json`.
 - Build the Regions screen on top of it.
+
+## 3 Dec 2026: Mobile testing with Jest
+
+**Goal**
+Add tests to the mobile app, starting with `buildRegionRows`, and get them running in CI.
+
+**What I did**
+- Installed Jest with the `jest-expo` preset using `npx expo install`, and added a `test`
+  script.
+- Wrote five tests for `buildRegionRows`: a normal tree, an empty list, a missing parent,
+  a parent loop and sibling sort order.
+- Added an `npm test` step to `mobile-ci.yml`.
+- Wrote ADR 013 for the decision.
+- Ran `npm audit` and updated `cross-spawn` (see below).
+
+**What went wrong / what I learned**
+- TypeScript said `describe` wasn't found even though `@types/jest` was installed.
+  TypeScript 6 no longer loads every `@types/*` package automatically, so I had to add
+  `"types": ["jest"]` to `tsconfig.json`.
+- My loop test called `buildRegionRows` once outside `expect(() => ...)`, so the error
+  escaped and failed the test instead of being checked. Only the call inside the arrow
+  function should exist. I made the same mistake in the seeder test.
+- My first sort test couldn't have failed. The siblings were already in alphabetical order
+  in the input, so deleting the `sort` line would still pass. It also had the wrong
+  expected order, because parents come before children. I fixed it by putting the siblings
+  in the wrong order on purpose.
+- `npm audit` showed one critical in `cross-spawn`. It's a Windows-only command injection
+  in a build tool, not part of the app, and I'm on a Mac. A safe fix existed, so I ran
+  `npm update cross-spawn` and the lockfile diff was three lines.
+- `npm audit fix` would have changed about 100 packages, and `--force` would have
+  installed Expo 52, which is a downgrade from SDK 58. I didn't do either. Three moderate
+  issues remain in `minimatch` through Expo's own dependencies. I'll check again after
+  the next Expo patch.
+
+**Decisions**
+- [ADR 013](docs/decisions/013-mobile-testing-with-jest.md): Jest with `jest-expo`, tests
+  next to the code, and screens left for React Native Testing Library later.
+
+**Next**
+- Clean up the API tests, then decide where the regions data comes from.
+
+---
+
+## 3 Dec 2026: API test cleanup
+
+**Goal**
+Close the small open test items from the regions work.
+
+**What I did**
+- Removed the empty `Lantern.UnitTests` project, and its entry in `Lantern.slnx`.
+- Added a test that region ids are unique.
+- Renamed `RegionSeedTests` to `RegionSeedDataTests` with `git mv`, so it's clear it tests
+  the data and `RegionSeederTests` tests the seeder.
+- Added a test that `NumberHandling` is `Strict`.
+- Updated ADR 011 now that the strict numbers setting is covered.
+
+**What went wrong / what I learned**
+- After I deleted the unit test project, the solution file still pointed at it, so the
+  build would have broken. I found the line with grep and removed it with `dotnet sln`.
+- My grep failed with `no matches found`. I was in `mobile/`, not the repo root, and zsh
+  expanded the unquoted `*` before grep saw it. Quoting `'*.slnx'` fixed it.
+- The unique-id test failed correctly when I duplicated an id, with `Collection: [3]`
+  naming the clash. Asserting on the list of duplicates is better than comparing counts.
+- The strict numbers test checks the configured setting, not behaviour. `GET /regions`
+  doesn't read a body, and `/openapi/v1.json` is only mapped in Development, so I didn't
+  want to change production code for a test. It failed with `Expected: Strict`,
+  `Actual: AllowReadingFromString` when I broke `Program.cs` on purpose. A behaviour test
+  belongs with the first endpoint that accepts JSON.
+
+**Decisions**
+- No unit test project for now. I'll add one back when the first real domain logic
+  arrives.
+
+**Next**
+- Decide where the regions data comes from (ADR), then design places and stories.
