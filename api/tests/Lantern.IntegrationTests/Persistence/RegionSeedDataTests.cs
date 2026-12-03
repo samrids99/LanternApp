@@ -1,10 +1,10 @@
 using Lantern.Domain.Regions;
 using Lantern.Infrastructure.Persistence.Seed;
-using Xunit;
+
 
 namespace Lantern.IntegrationTests.Persistence;
 
-public class RegionSeedTests
+public class RegionSeedDataTests
 {
     // Max separation set as 50km, most towns are within 20km of their parent region,
     // but some are further away. This is a reasonable limit to catch any data entry errors.
@@ -43,7 +43,7 @@ public class RegionSeedTests
     }
 
     [Fact]
-    public void Every_region_has_a_Valid_id()
+    public void Every_region_has_a_valid_id()
     {
         var regions = RegionSeedLoader.Load();
 
@@ -142,6 +142,24 @@ public class RegionSeedTests
                 current = parent;
             }
         });
+    }
+
+    [Fact]
+    public void Every_region_has_a_unique_id()
+    {
+        var regions = RegionSeedLoader.Load();
+
+        Assert.NotEmpty(regions);
+
+        var regionIds = regions.Select(r => r.Id).ToList();
+
+        var duplicateIds = regionIds
+            .GroupBy(id => id)
+            .Where(g => g.Count() > 1)
+            .Select(g => g.Key)
+            .ToList();
+
+        Assert.Empty(duplicateIds);
     }
 
     [Fact]
