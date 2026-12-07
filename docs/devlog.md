@@ -322,7 +322,7 @@ that gives me, before building any real region data.
 - Decided to stick to England, Scotland and Wales for the MVP. Northern Ireland is left
   for later because OS Open Names only covers Great Britain.
 - Downloaded OS Open Names as a GeoPackage and explored it with `sqlite3`.
-- Wrote [ADR 014](docs/decisions/014-region-definitions.md).
+- Wrote [ADR 014](docs/decisions/ADR014.md).
 
 **What went wrong / what I learned**
 - My first ideas didn't work. Counties and council areas vary hugely in size, and a
