@@ -341,9 +341,6 @@ that gives me, before building any real region data.
   county. Search results will need a tie-breaker.
 - OS has nearly 3,000 islands, including rocks, and Arran and Great Cumbrae are `landform`
   rows and not places. So islands will be a curated list.
-- The OS licence is based on the Open Government Licence, with three attribution lines
-  that the app has to show. The `�` in the file was just a garbled `©`, because the file
-  isn't UTF-8.
 
 **Decisions**
 - [ADR 014]: Areas are designated landscapes, islands with several towns (curated) and
