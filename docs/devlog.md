@@ -311,3 +311,50 @@ Close the small open test items from the regions work.
 
 **Next**
 - Decide where the regions data comes from (ADR), then design places and stories.
+
+## 7 Dec 2026: Region definitions
+
+**Goal**
+Work out what Country, Area and Locality actually mean for the UK, and how many regions
+that gives me, before building any real region data.
+
+**What I did**
+- Decided to stick to England, Scotland and Wales for the MVP. Northern Ireland is left
+  for later because OS Open Names only covers Great Britain.
+- Downloaded OS Open Names as a GeoPackage and explored it with `sqlite3`.
+- Wrote [ADR 014](docs/decisions/014-region-definitions.md).
+
+**What went wrong / what I learned**
+- My first ideas didn't work. Counties and council areas vary hugely in size, and a
+  population threshold of 2,000 would drop Hawes. Scotland's official settlements start at
+  500, so 2,000 isn't a standard anywhere.
+- I opened the wrong path in `sqlite3`, so it quietly created an empty database and
+  `.tables` showed nothing. I found the real file with `find` and deleted the 0-byte one.
+- Carlisle is classified as a City, not a Town, so "Town or Village" would have dropped
+  every city. Locality is City, Town or Village: 16,581 places.
+- Hawes is a Village in the data, so no population rule was needed at all.
+- The data uses the current official county names, so Carlisle is in "Cumberland" and
+  Windermere is in "Westmorland and Furness". I'm accepting them.
+- 784 English places had no county value. They were all in metropolitan districts, so the
+  fallback is the county or unitary authority, or the district when there isn't one.
+- 961 place names are shared by more than one place, and 117 still clash within the same
+  county. Search results will need a tie-breaker.
+- OS has nearly 3,000 islands, including rocks, and Arran and Great Cumbrae are `landform`
+  rows and not places. So islands will be a curated list.
+- The OS licence is based on the Open Government Licence, with three attribution lines
+  that the app has to show. The `�` in the file was just a garbled `©`, because the file
+  isn't UTF-8.
+
+**Decisions**
+- [ADR 014]: Areas are designated landscapes, islands with several towns (curated) and
+  counties or council areas. Localities are the cities, towns and villages. A stay is
+  placed at an Area or a Locality, never a Country, so the user can choose to be vaguer.
+  Places show as `Name, Area, Country`. Where an island and a designation overlap, the
+  island wins (Isle of Arran). A border Area takes the country of its centroid.
+- Regions are only ever searched, so there'll be no "list everything" screen.
+
+**Next**
+- Check the licences on the designated landscape boundary data.
+- Write the search ADR and the importer ADR, which replaces the hand-written seed file.
+- Build the curated island list.
+- Later: change `GET /regions` into a search, and retire the hierarchy screen.
