@@ -355,3 +355,42 @@ that gives me, before building any real region data.
 - Write the search ADR and the importer ADR, which replaces the hand-written seed file.
 - Build the curated island list.
 - Later: change `GET /regions` into a search, and retire the hierarchy screen.
+
+## 8 Dec 2026: Region search design
+
+**What I did**
+- Designed how region search works and wrote it up as ADR 015: `GET /regions?q=`
+  with a 3-character minimum, results limited to Areas and Localities, and the app
+  building the breadcrumb from structured parts.
+- Decided the ranking: exact match first, then prefix, then contains. Ties go to
+  the more popular kind of place (designated Areas and islands, then Cities, Towns,
+  Villages, then administrative Areas), then alphabetical.
+
+**What I learned**
+- The OS spec said `postcode_district` is only filled in for roads. I checked the
+  real data and it is filled in for all 16,581 Localities. The spec was wrong, or
+  at least out of date, so I will check it again on every release.
+- Using it to tell places apart cut the name + county clashes from 117 to 8. The
+  8 left share a postcode district too, so I accepted them.
+- Ranking is just the order results come back in. A vanlifer typing "new" expects
+  the well-known places first and will type more for a small village.
+
+**What went wrong**
+- I guessed `postcode_district` would be empty for places because the spec said
+  so. Running a query showed otherwise. I should check the data before designing
+  around a spec.
+
+**Decisions**
+- ADR 015: region search.
+
+**Still open**
+- Where the Scottish National Parks boundaries come from, and their licence. The
+  ONS listing didn't show one.
+- The attribution wording for the Welsh National Parks.
+- The curated island list and the exclusion list.
+- The importer, which replaces the hand-written seed from ADR 008.
+- Turning `GET /regions` into search, which changes its tests and generated types
+  and makes the hierarchy screen obsolete.
+
+**Next**
+Importer design, since search needs the real data loaded to be worth building.
