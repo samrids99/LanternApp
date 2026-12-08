@@ -394,3 +394,51 @@ that gives me, before building any real region data.
 
 **Next**
 Importer design, since search needs the real data loaded to be worth building.
+
+## 8 Dec 2026 (evening): Region importer design
+
+**What I did**
+- Designed how the region data gets into the database and wrote it up as ADR 016.
+- Decided it's a separate console project, `Lantern.Importer`, that references Domain
+  and Infrastructure and never touches the API.
+- Decided it reads the OS GeoPackage with `Microsoft.Data.Sqlite` and decodes the
+  geometry with NetTopologySuite.
+- Decided one run is one transaction, so a failed run leaves the database as it was.
+- Decided re-runs update by a stable key and retire places that disappear, instead of
+  deleting them.
+- Decided the importer checks itself before it commits: hard rules that must always
+  hold, plus limits on how much the data can change between releases.
+
+**What I learned**
+- A GeoPackage is just a SQLite file, so I can read it with ordinary SQL. Only the
+  geometry column needs special handling.
+- Checking where `DbContext` and `Region` live (Infrastructure and Domain) before
+  choosing a design meant I didn't need a refactor. The importer can reference those
+  two projects directly.
+- The numbers I worked out earlier (16,581 Localities and so on) are right for this
+  release only. Next quarter's will differ, so the checks use rules and a tolerance
+  instead of exact counts.
+- Deleting a region would break any stay that points at it. Retiring it keeps old
+  stays working, and stops new stays and search from using it.
+
+**Decisions**
+- ADR 016: region importer.
+
+**Assumptions to check**
+- OS `id` is stable across releases. I only have one release, so I can't prove it yet.
+  I'll check it when the next one comes out.
+- The 5% drift limits are guesses until I see how much a real release changes.
+
+**Still open**
+- How the geometry work is done (which Locality sits in which designated landscape or
+  island, and an Area's country from its centroid).
+- Whether the English designation boundaries are in British National Grid like the
+  Scottish and Welsh ones.
+- The curated island list and the exclusion list.
+- Where the Scottish National Parks boundaries come from, and the Welsh attribution
+  wording.
+- Areas need their own stable keys, because they don't have OS ids.
+
+**Next**
+Settle the geometry question, then start building the importer. Search needs real
+data before it's worth building.
