@@ -8,4 +8,6 @@ public sealed record OsLocality(
     string? District,
     string? Region,
     string Country,
-    string? PostcodeDistrict);
+    string? PostcodeDistrict,
+    double Easting,
+    double Northing);
