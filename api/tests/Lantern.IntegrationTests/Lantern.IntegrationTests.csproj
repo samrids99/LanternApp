@@ -24,6 +24,7 @@
     <ProjectReference Include="..\..\src\Lantern.Infrastructure\Lantern.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Lantern.Domain\Lantern.Domain.csproj" />
     <ProjectReference Include="..\..\src\Lantern.Api\Lantern.Api.csproj" />
+    <ProjectReference Include="..\..\src\Lantern.Importer\Lantern.Importer.csproj" />
   </ItemGroup>
 
 </Project>

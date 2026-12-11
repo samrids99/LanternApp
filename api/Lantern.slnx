@@ -3,6 +3,7 @@
     <Project Path="src/Lantern.Api/Lantern.Api.csproj" />
     <Project Path="src/Lantern.Application/Lantern.Application.csproj" />
     <Project Path="src/Lantern.Domain/Lantern.Domain.csproj" />
+    <Project Path="src/Lantern.Importer/Lantern.Importer.csproj" />
     <Project Path="src/Lantern.Infrastructure/Lantern.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
