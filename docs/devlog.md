@@ -442,3 +442,53 @@ Importer design, since search needs the real data loaded to be worth building.
 **Next**
 Settle the geometry question, then start building the importer. Search needs real
 data before it's worth building.
+
+## 11 Dec 2026: Geometry rules for the importer
+
+### What I did
+- Downloaded the England National Parks and National Landscapes boundary files from
+  Natural England and checked them: the CRS, how many features, and which columns they
+  have.
+- Settled the geometry rules for the importer and added them to ADR 016.
+- Added a note to ADR 014 saying the centroid rule for an Area's country is now only a
+  fallback.
+
+### What I found
+- Both files are in British National Grid (EPSG:27700), the same as the OS data. That
+  means containment checks can run straight away in England, with no projection library.
+- 10 National Parks and 34 National Landscapes.
+- The `CODE` column is a number in one file and text in the other, and the two ranges
+  overlap. A National Park and a National Landscape can both be `5`, so an Area's key has
+  to include the kind, like `national-park:5`.
+- The names are inconsistent. The National Parks are all upper case and the National
+  Landscapes use things like `Isle Of Wight`. So display names will be a small curated
+  list, and the importer fails if a designation has no entry.
+- Isle of Wight and Isles of Scilly are National Landscapes but also islands, so they
+  hit the rule that an island beats an overlapping designation.
+
+### What I learned
+- A GeoPackage records its CRS inside the file (`gpkg_geometry_columns`), so one query
+  answers it. I'd have been guessing from the metadata page otherwise. GeoJSON would not
+  have shown it.
+- My centroid rule from ADR 014 turned out to be mostly unnecessary. Each designation
+  file already covers one country, so the country is known from where the file came from.
+  I narrowed the rule to a fallback.
+- A landscape that crosses a border, like Wye Valley, ends up as one Area per country.
+  The breadcrumb tells them apart and each Locality gets the right one.
+
+### Decisions
+- ADR 016 updated: a Locality's parent is decided by point-in-polygon on its OS point,
+  checked in the order island, designated landscape (same country only), administrative
+  Area. A place matching two designations fails the import.
+- ADR 014 updated: centroid rule is now a fallback.
+
+### Still open
+- Check the Scottish and Welsh boundary files are really in 27700, and whether Scottish
+  National Scenic Areas overlap National Parks.
+- The curated island list, the exclusion list and the display-name list.
+- Whether Isle of Wight and Isles of Scilly replace their National Landscapes.
+- The Scottish National Parks source and licence, and the Welsh attribution wording.
+
+### Next
+Download the Scottish and Welsh files and run the same CRS check, then start the
+importer: open the GeoPackage and print the Locality count.
