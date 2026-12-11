@@ -1,4 +1,4 @@
-﻿using Microsoft.Data.Sqlite;
+﻿using Lantern.Importer;
 
 if (args.Length != 1)
 {
@@ -14,17 +14,17 @@ if (!File.Exists(path))
     return 1;
 }
 
-using var connection = new SqliteConnection($"Data Source={path};Mode=ReadOnly");
-connection.Open();
+var count = 0;
 
-using var command = connection.CreateCommand();
-command.CommandText = """
-    SELECT COUNT(*)
-    FROM named_place
-    WHERE local_type IN ('City', 'Town', 'Village')
-    """;
+foreach (var locality in OpenNamesReader.ReadLocalities(path))
+{
+    if (count < 3)
+    {
+        Console.WriteLine(locality);
+    }
 
-var count = Convert.ToInt64(command.ExecuteScalar());
+    count++;
+}
 
 if (count == 0)
 {
