@@ -10,4 +10,6 @@ public sealed record OsLocality(
     string Country,
     string? PostcodeDistrict,
     double Easting,
-    double Northing);
+    double Northing,
+    string? CountyUri = null,
+    string? DistrictUri = null);
