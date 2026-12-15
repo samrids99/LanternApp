@@ -492,3 +492,54 @@ data before it's worth building.
 ### Next
 Download the Scottish and Welsh files and run the same CRS check, then start the
 importer: open the GeoPackage and print the Locality count.
+
+## 15 Dec 2026: Reading the designation boundaries
+
+### What I did
+- Added a reader for the England National Parks and National Landscapes boundary files.
+- The importer now takes a second argument, a folder containing the designation files
+  with fixed names, and prints how many of each kind it found.
+- Added tests for the reader.
+
+### What I found
+- The real run reads 10 National Parks and 34 National Landscapes, which are the counts I
+  checked by hand on 11 Dec.
+- Every boundary in both files is a valid polygon in British National Grid. I'd made the
+  importer fail on invalid shapes, but it never had to.
+- The `CODE` column is a number in one file and text in the other. Reading it as text and
+  putting the kind in the key (`national-park:5`) keeps the two apart.
+
+### What went wrong
+- I tried to move the downloaded files with the placeholder `<...>` brackets still in the
+  command, so the shell treated them as redirection and `mv` got no source. I'd also
+  used the National Parks name for the National Landscapes file, which would have meant
+  the importer read the wrong data as parks. It's worth checking file names and sizes
+  after moving them.
+- I ran the test suite on `main` instead of branching first, and had to move my changes
+  onto a branch.
+
+### What I learned
+- A GeoPackage lists its own layer in `gpkg_geometry_columns`, so the reader asks the file
+  instead of hard-coding the long table names.
+- SQL can't take a table name as a parameter. Names from the file go into the query text,
+  so I quote them (doubling any `"`), which stops a strange file injecting SQL.
+- Making a test fail on purpose proves it's checking something. Removing the validity check
+  made the bow-tie test fail with "No exception was thrown", and restoring it fixed it.
+- Failing on invalid data is a decision, not a default. If a real file did have a broken
+  shape, I'd want to choose how to repair it, not let the importer change it quietly.
+
+### Decisions
+- A data folder with fixed file names, not one option per file or a config file.
+- The country of each designation comes from `DesignationSources` in code, as ADR 016 says.
+
+### Still open
+- Curated display names (`Peak District`, `Isle of Wight`), with the importer failing when
+  a designation has none.
+- The Scottish and Welsh files, and whether Scottish National Scenic Areas overlap National
+  Parks.
+- The curated island list.
+- Assigning each Locality to an Area by point-in-polygon.
+- Writing to Postgres, which needs a migration for the source key and the retired flag.
+
+### Next
+The display names, then point-in-polygon.

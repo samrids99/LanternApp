@@ -1,22 +1,41 @@
 ﻿using Lantern.Importer;
 
-if (args.Length != 1)
+if (args.Length != 2)
 {
-    Console.Error.WriteLine("Usage: Lantern.Importer <path to opname_gb.gpkg>");
+    Console.Error.WriteLine(
+        "Usage: Lantern.Importer <path to opname_gb.gpkg> <designations folder>");
     return 1;
 }
 
-var path = args[0];
+var osPath = args[0];
+var designationsFolder = args[1];
 
-if (!File.Exists(path))
+if (!File.Exists(osPath))
 {
-    Console.Error.WriteLine($"File not found: {path}");
+    Console.Error.WriteLine($"File not found: {osPath}");
+    return 1;
+}
+
+var missing = DesignationSources.All
+    .Select(source => Path.Combine(designationsFolder, source.FileName))
+    .Where(file => !File.Exists(file))
+    .ToList();
+
+if (missing.Count > 0)
+{
+    Console.Error.WriteLine("Missing designation files:");
+
+    foreach (var file in missing)
+    {
+        Console.Error.WriteLine($"  {file}");
+    }
+
     return 1;
 }
 
 var count = 0;
 
-foreach (var locality in OpenNamesReader.ReadLocalities(path))
+foreach (var locality in OpenNamesReader.ReadLocalities(osPath))
 {
     if (count < 3)
     {
@@ -33,4 +52,15 @@ if (count == 0)
 }
 
 Console.WriteLine($"Localities: {count:N0}");
+
+var designations = DesignationSources.All
+    .SelectMany(source => DesignationReader.Read(
+        Path.Combine(designationsFolder, source.FileName), source.Kind, source.Country))
+    .ToList();
+
+foreach (var group in designations.GroupBy(designation => designation.Kind))
+{
+    Console.WriteLine($"{group.Key}: {group.Count()}");
+}
+
 return 0;
