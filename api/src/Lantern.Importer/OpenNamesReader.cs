@@ -7,7 +7,8 @@ public static class OpenNamesReader
 {
     private const string LocalitiesSql = """
         SELECT id, name1, local_type, county_unitary, district_borough,
-            region, country, postcode_district, geometry
+        region, country, postcode_district, geometry,
+        county_unitary_uri, district_borough_uri
         FROM named_place
         WHERE local_type IN ('City', 'Town', 'Village')
         """;
@@ -40,7 +41,9 @@ public static class OpenNamesReader
                Country: reader.GetString(6),
                PostcodeDistrict: GetOptionalString(reader, 7),
                Easting: point.X,
-               Northing: point.Y);
+               Northing: point.Y,
+               CountyUri: GetOptionalString(reader, 9),
+               DistrictUri: GetOptionalString(reader, 10));
         }
     }
 
