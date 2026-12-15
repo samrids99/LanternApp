@@ -58,6 +58,14 @@ var designations = DesignationSources.All
         Path.Combine(designationsFolder, source.FileName), source.Kind, source.Country))
     .ToList();
 
+DesignationNames.Check(designations, DesignationNames.Curated);
+
+foreach (var designation in designations.Take(3))
+{
+    Console.WriteLine(
+        $"{designation.SourceKey} -> {DesignationNames.Curated[designation.SourceKey]}");
+}
+
 foreach (var group in designations.GroupBy(designation => designation.Kind))
 {
     Console.WriteLine($"{group.Key}: {group.Count()}");
