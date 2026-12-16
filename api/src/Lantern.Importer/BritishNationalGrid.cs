@@ -1,0 +1,46 @@
+using ProjNet.CoordinateSystems;
+using ProjNet.CoordinateSystems.Transformations;
+
+namespace Lantern.Importer;
+
+public static class BritishNationalGrid
+{
+    private const string Wkt = """
+        PROJCS["OSGB36 / British National Grid",
+            GEOGCS["OSGB36",
+                DATUM["Ordnance_Survey_of_Great_Britain_1936",
+                    SPHEROID["Airy 1830",6377563.396,299.3249646],
+                    TOWGS84[446.448,-125.157,542.06,0.15,0.247,0.842,-20.489]],
+                PRIMEM["Greenwich",0],
+                UNIT["degree",0.0174532925199433]],
+            PROJECTION["Transverse_Mercator"],
+            PARAMETER["latitude_of_origin",49],
+            PARAMETER["central_meridian",-2],
+            PARAMETER["scale_factor",0.9996012717],
+            PARAMETER["false_easting",400000],
+            PARAMETER["false_northing",-100000],
+            UNIT["metre",1],
+            AXIS["Easting",EAST],
+            AXIS["Northing",NORTH],
+            AUTHORITY["EPSG","27700"]]
+        """;
+
+    private static readonly Func<double[], double[]> Transform = CreateTransform();
+
+    public static (double Latitude, double Longitude) ToWgs84(double easting, double northing)
+    {
+        // The result is ordered longitude first, then latitude.
+        var result = Transform([easting, northing]);
+        return (result[1], result[0]);
+    }
+
+    private static Func<double[], double[]> CreateTransform()
+    {
+        var source = new CoordinateSystemFactory().CreateFromWkt(Wkt);
+        var transformation = new CoordinateTransformationFactory()
+            .CreateFromCoordinateSystems(source, GeographicCoordinateSystem.WGS84);
+        var math = transformation.MathTransform;
+
+        return point => math.Transform(point);
+    }
+}

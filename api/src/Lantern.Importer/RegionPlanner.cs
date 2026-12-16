@@ -1,23 +1,24 @@
-namespace Lantern.Importer;
+using Lantern.Domain.Regions;
 
-public enum RegionLevel
-{
-    Country,
-    Area,
-    Locality,
-}
+namespace Lantern.Importer;
 
 public sealed record PlannedRegion(
     string SourceKey,
     string Name,
-    RegionLevel Level,
+    RegionType Type,
     string? ParentKey,
     string Country,
-    string? PostcodeDistrict);
+    string? PostcodeDistrict,
+    double CentroidLat,
+    double CentroidLng);
 
 public static class RegionPlanner
 {
     private const int MaxProblemsShown = 20;
+    private const double MinLatitude = 49.75;
+    private const double MaxLatitude = 61.01;
+    private const double MinLongitude = -9.01;
+    private const double MaxLongitude = 2.01;
 
     private static readonly string[] CountryNames = ["England", "Scotland", "Wales"];
 
@@ -40,36 +41,65 @@ public static class RegionPlanner
                 .Concat(administrativeAreas.Select(
                     area => new AreaName(area.SourceKey, area.Name, area.Country))));
 
+        var locator = new DesignationLocator(designations);
+        var administrativeKeys = localities.Select(locality => AdministrativeAreas.KeyFor(locality)).ToList();
+        var parentKeys = localities
+            .Select((locality, i) => locator.Find(locality)?.SourceKey ?? administrativeKeys[i])
+            .ToList();
+
+        var localitiesByAdministrativeArea = localities
+            .Zip(administrativeKeys)
+            .ToLookup(pair => pair.Second, pair => pair.First);
+        var localitiesByCountry = localities.ToLookup(locality => locality.Country);
+
         var regions = new List<PlannedRegion>();
 
-        regions.AddRange(CountryNames.Select(name => new PlannedRegion(
-            CountryKey(name), name, RegionLevel.Country, null, name, null)));
-
-        regions.AddRange(designations.Select(designation => new PlannedRegion(
-            designation.SourceKey,
-            designationNames[designation.SourceKey],
-            RegionLevel.Area,
-            CountryKey(designation.Country),
-            designation.Country,
-            null)));
-
-        regions.AddRange(administrativeAreas.Select(area => new PlannedRegion(
-            area.SourceKey, area.Name, RegionLevel.Area, CountryKey(area.Country), area.Country, null)));
-
-        var locator = new DesignationLocator(designations);
-
-        foreach (var locality in localities)
+        foreach (var name in CountryNames)
         {
-            var parentKey =
-                locator.Find(locality)?.SourceKey ?? AdministrativeAreas.KeyFor(locality);
+            var (lat, lng) = MeanCentre(localitiesByCountry[name], $"country {name}");
+            regions.Add(new PlannedRegion(
+                CountryKey(name), name, RegionType.Country, null, name, null, lat, lng));
+        }
+
+        foreach (var designation in designations)
+        {
+            var centre = designation.Boundary.Centroid;
+            var (lat, lng) = BritishNationalGrid.ToWgs84(centre.X, centre.Y);
+
+            regions.Add(new PlannedRegion(
+                designation.SourceKey,
+                designationNames[designation.SourceKey],
+                RegionType.Area,
+                CountryKey(designation.Country),
+                designation.Country,
+                null,
+                lat,
+                lng));
+        }
+
+        foreach (var area in administrativeAreas)
+        {
+            var (lat, lng) = MeanCentre(localitiesByAdministrativeArea[area.SourceKey], area.SourceKey);
+
+            regions.Add(new PlannedRegion(
+                area.SourceKey, area.Name, RegionType.Area, CountryKey(area.Country),
+                area.Country, null, lat, lng));
+        }
+
+        for (var i = 0; i < localities.Count; i++)
+        {
+            var locality = localities[i];
+            var (lat, lng) = BritishNationalGrid.ToWgs84(locality.Easting, locality.Northing);
 
             regions.Add(new PlannedRegion(
                 locality.Id,
                 locality.Name,
-                RegionLevel.Locality,
-                parentKey,
+                RegionType.Locality,
+                parentKeys[i],
                 locality.Country,
-                locality.PostcodeDistrict));
+                locality.PostcodeDistrict,
+                lat,
+                lng));
         }
 
         Validate(regions);
@@ -88,11 +118,19 @@ public static class RegionPlanner
             {
                 problems.Add($"Duplicate key {region.SourceKey}.");
             }
+
+            if (region.CentroidLat is < MinLatitude or > MaxLatitude
+                || region.CentroidLng is < MinLongitude or > MaxLongitude)
+            {
+                problems.Add(
+                    $"{region.SourceKey} ({region.Name}) has a centre outside the United "
+                    + $"Kingdom: {region.CentroidLat}, {region.CentroidLng}.");
+            }
         }
 
         foreach (var region in regions)
         {
-            if (region.Level == RegionLevel.Country)
+            if (region.Type == RegionType.Country)
             {
                 if (region.ParentKey is not null)
                 {
@@ -109,15 +147,15 @@ public static class RegionPlanner
                 continue;
             }
 
-            var expectedLevel = region.Level == RegionLevel.Area
-                ? RegionLevel.Country
-                : RegionLevel.Area;
+            var expectedType = region.Type == RegionType.Area
+                ? RegionType.Country
+                : RegionType.Area;
 
-            if (parent.Level != expectedLevel)
+            if (parent.Type != expectedType)
             {
                 problems.Add(
                     $"{region.SourceKey} ({region.Name}) has parent {parent.SourceKey} "
-                    + $"which is a {parent.Level}, expected a {expectedLevel}.");
+                    + $"which is a {parent.Type}, expected a {expectedType}.");
             }
 
             if (parent.Country != region.Country)
@@ -143,5 +181,19 @@ public static class RegionPlanner
         throw new InvalidDataException(
             "The region plan is not valid:" + Environment.NewLine
             + string.Join(Environment.NewLine, shown));
+    }
+
+    private static (double Lat, double Lng) MeanCentre(
+        IEnumerable<OsLocality> places, string description)
+    {
+        var list = places.ToList();
+
+        if (list.Count == 0)
+        {
+            throw new InvalidDataException($"There are no Localities to find the centre of {description}.");
+        }
+
+        return BritishNationalGrid.ToWgs84(
+            list.Average(place => place.Easting), list.Average(place => place.Northing));
     }
 }

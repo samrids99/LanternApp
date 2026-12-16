@@ -1,4 +1,5 @@
-﻿using Lantern.Importer;
+﻿using Lantern.Domain.Regions;
+using Lantern.Importer;
 
 if (args.Length != 2)
 {
@@ -53,12 +54,12 @@ var plan = RegionPlanner.Plan(
 
 var byKey = plan.ToDictionary(region => region.SourceKey);
 var designationKeys = designations.Select(designation => designation.SourceKey).ToHashSet();
-var localityRegions = plan.Where(region => region.Level == RegionLevel.Locality).ToList();
+var localityRegions = plan.Where(region => region.Type == RegionType.Locality).ToList();
 var spotChecks = new HashSet<string> { "Windermere", "Bakewell", "Keswick", "Carlisle", "Hawes" };
 
-foreach (var level in Enum.GetValues<RegionLevel>())
+foreach (var type in Enum.GetValues<RegionType>())
 {
-    Console.WriteLine($"{level}: {plan.Count(region => region.Level == level):N0}");
+    Console.WriteLine($"{type}: {plan.Count(region => region.Type == type):N0}");
 }
 
 Console.WriteLine(
@@ -68,11 +69,18 @@ Console.WriteLine(
     "Localities in an administrative Area: "
     + $"{localityRegions.Count(region => !designationKeys.Contains(region.ParentKey!)):N0}");
 
+foreach (var country in plan.Where(region => region.Type == RegionType.Country))
+{
+    Console.WriteLine(
+        $"Centre of {country.Name}: {country.CentroidLat:F3}, {country.CentroidLng:F3}");
+}
+
 foreach (var region in localityRegions.Where(region => spotChecks.Contains(region.Name)))
 {
     var area = byKey[region.ParentKey!];
     Console.WriteLine(
-        $"Spot check: {region.Name} ({region.PostcodeDistrict}) -> {area.Name}, {region.Country}");
+        $"Spot check: {region.Name} ({region.PostcodeDistrict}) -> {area.Name}, {region.Country} "
+        + $"[{region.CentroidLat:F4}, {region.CentroidLng:F4}]");
 }
 
 Console.WriteLine("Areas with the most Localities:");
@@ -82,7 +90,9 @@ foreach (var group in localityRegions
     .OrderByDescending(group => group.Count())
     .Take(10))
 {
-    Console.WriteLine($"  {byKey[group.Key].Name}: {group.Count():N0}");
+    var area = byKey[group.Key];
+    Console.WriteLine(
+        $"  {area.Name}: {group.Count():N0} [{area.CentroidLat:F3}, {area.CentroidLng:F3}]");
 }
 
 return 0;
