@@ -18,13 +18,6 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-    await app.Services.SeedDevelopmentDataAsync();
-}
-
 app.UseHttpsRedirection();
 app.MapRegionEndpoints();
 app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));

@@ -33,7 +33,7 @@ public class RegionEndpointsTests : IAsyncLifetime
     public async Task GetRegions_returns_200_and_a_json_array()
     {
         await AddRegionsAsync(
-            new Region { Id = 1, Name = "England", Type = RegionType.Country, CentroidLat = 52.9, CentroidLng = -2.3 });
+            new Region { Id = 1, SourceKey = "country:england", Name = "England", Type = RegionType.Country, CentroidLat = 52.9, CentroidLng = -2.3 });
 
         using var client = _factory.CreateClient();
         using var response = await client.GetAsync("/regions");
@@ -52,8 +52,8 @@ public class RegionEndpointsTests : IAsyncLifetime
     public async Task GetRegions_serialises_type_as_its_name()
     {
         await AddRegionsAsync(
-            new Region { Id = 1, Name = "England", Type = RegionType.Country, CentroidLat = 52.9, CentroidLng = -2.3 },
-            new Region { Id = 2, Name = "Peak District", Type = RegionType.Area, ParentRegionId = 1, CentroidLat = 53.3, CentroidLng = -1.8 });
+            new Region { Id = 1, SourceKey = "country:england", Name = "England", Type = RegionType.Country, CentroidLat = 52.9, CentroidLng = -2.3 },
+            new Region { Id = 2, SourceKey = "national-park:5", Name = "Peak District", Type = RegionType.Area, ParentRegionId = 1, CentroidLat = 53.3, CentroidLng = -1.8 });
 
         using var client = _factory.CreateClient();
         using var response = await client.GetAsync("/regions");
@@ -82,8 +82,8 @@ public class RegionEndpointsTests : IAsyncLifetime
     public async Task GetRegions_serialises_parentRegionId_as_null_or_a_number()
     {
         await AddRegionsAsync(
-            new Region { Id = 1, Name = "England", Type = RegionType.Country, CentroidLat = 52.9, CentroidLng = -2.3 },
-            new Region { Id = 2, Name = "Peak District", Type = RegionType.Area, ParentRegionId = 1, CentroidLat = 53.3, CentroidLng = -1.8 });
+            new Region { Id = 1, SourceKey = "country:england", Name = "England", Type = RegionType.Country, CentroidLat = 52.9, CentroidLng = -2.3 },
+            new Region { Id = 2, SourceKey = "national-park:5", Name = "Peak District", Type = RegionType.Area, ParentRegionId = 1, CentroidLat = 53.3, CentroidLng = -1.8 });
 
         using var client = _factory.CreateClient();
         using var response = await client.GetAsync("/regions");

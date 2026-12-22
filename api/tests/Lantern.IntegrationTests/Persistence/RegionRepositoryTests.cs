@@ -25,6 +25,7 @@ public class RegionRepositoryTests : IAsyncLifetime
         new Region
         {
           Id = 3,
+          SourceKey = "test:region-3",
           Name = "Region 3",
           Type = RegionType.Locality,
           CentroidLat = 0,
@@ -33,6 +34,7 @@ public class RegionRepositoryTests : IAsyncLifetime
         new Region
         {
           Id = 1,
+          SourceKey = "test:region-1",
           Name = "Region 1",
           Type = RegionType.Locality,
           CentroidLat = 0,
@@ -41,6 +43,7 @@ public class RegionRepositoryTests : IAsyncLifetime
         new Region
         {
           Id = 2,
+          SourceKey = "test:region-2",
           Name = "Region 2",
           Type = RegionType.Locality,
           CentroidLat = 0,
@@ -72,6 +75,7 @@ public class RegionRepositoryTests : IAsyncLifetime
         var parent = new Region
         {
             Id = 1,
+            SourceKey = "test:parent",
             Name = "Parent",
             Type = RegionType.Country,
             CentroidLat = 1,
@@ -80,6 +84,7 @@ public class RegionRepositoryTests : IAsyncLifetime
         var child = new Region
         {
             Id = 2,
+            SourceKey = "test:child",
             Name = "Child",
             Type = RegionType.Area,
             ParentRegionId = parent.Id,
