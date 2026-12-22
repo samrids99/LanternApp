@@ -10,8 +10,7 @@ internal sealed class RegionConfiguration : IEntityTypeConfiguration<Region>
     {
         builder.HasKey(r => r.Id);
 
-        builder.Property(r => r.Id)
-               .ValueGeneratedNever();
+        builder.Property(r => r.Id).UseIdentityByDefaultColumn();
 
         builder.Property(r => r.Name)
                .HasMaxLength(200)
@@ -26,5 +25,11 @@ internal sealed class RegionConfiguration : IEntityTypeConfiguration<Region>
                .WithMany(r => r.ChildRegions)
                .HasForeignKey(r => r.ParentRegionId)
                .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Property(r => r.SourceKey).HasMaxLength(200).IsRequired();
+
+        builder.HasIndex(r => r.SourceKey).IsUnique();
+
+        builder.Property(r => r.PostcodeDistrict).HasMaxLength(10);
     }
 }
