@@ -185,10 +185,12 @@ public class RegionWriterTests : IAsyncLifetime
         await Assert.ThrowsAsync<InvalidDataException>(() => WriteAsync(plan));
     }
 
+    // These tests are about how rows are updated and retired, on tiny plans where any change
+    // is far over the drift limit. The limits themselves are tested in RegionWriterDriftTests.
     private async Task<WriteResult> WriteAsync(List<PlannedRegion> plan, DateTimeOffset? now = null)
     {
         await using var db = _fixture.CreateContext();
-        return await RegionWriter.WriteAsync(db, plan, commit: true, now);
+        return await RegionWriter.WriteAsync(db, plan, commit: true, now, acceptDrift: true);
     }
 
     private async Task<int> IdOfAsync(string sourceKey)
